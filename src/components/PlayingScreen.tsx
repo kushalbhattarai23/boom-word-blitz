@@ -75,12 +75,9 @@ export default function PlayingScreen({ currentPlayer, topic, timerDuration, onP
         </p>
       </div>
 
-      <button
-        onClick={onPass}
-        className="btn-gold text-2xl mt-4 w-full max-w-xs"
-      >
-        👉 PASS
-      </button>
+      <p className="text-muted-foreground/60 font-body text-xs mt-4 uppercase tracking-widest">
+        Pass the phone after saying a word! 📱
+      </p>
     </div>
   );
 }
