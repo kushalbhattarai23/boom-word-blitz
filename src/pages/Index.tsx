@@ -1,3 +1,4 @@
+import { TOPIC_CATEGORIES } from "@/lib/gameData";
 import { useGameState } from "@/hooks/useGameState";
 import SetupScreen from "@/components/SetupScreen";
 import RoundStartScreen from "@/components/RoundStartScreen";
@@ -17,6 +18,7 @@ const Index = () => {
     setEliminatedPlayer,
     nextRound,
     resetGame,
+    toggleCategory,
   } = useGameState();
 
   switch (state.phase) {
@@ -24,8 +26,11 @@ const Index = () => {
       return (
         <SetupScreen
           players={state.players}
+          categories={TOPIC_CATEGORIES}
+          selectedCategories={state.selectedCategories}
           onAddPlayer={addPlayer}
           onRemovePlayer={removePlayer}
+          onToggleCategory={toggleCategory}
           onStartGame={startGame}
         />
       );
@@ -59,12 +64,7 @@ const Index = () => {
         />
       );
     case "winner":
-      return (
-        <WinnerScreen
-          winner={state.winner}
-          onPlayAgain={resetGame}
-        />
-      );
+      return <WinnerScreen winner={state.winner} onPlayAgain={resetGame} />;
     default:
       return null;
   }
