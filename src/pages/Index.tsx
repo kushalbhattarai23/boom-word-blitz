@@ -1,14 +1,70 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+import { useGameState } from "@/hooks/useGameState";
+import SetupScreen from "@/components/SetupScreen";
+import RoundStartScreen from "@/components/RoundStartScreen";
+import PlayingScreen from "@/components/PlayingScreen";
+import BoomScreen from "@/components/BoomScreen";
+import WinnerScreen from "@/components/WinnerScreen";
 
 const Index = () => {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
-      <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold">Welcome to Your Blank App</h1>
-        <p className="text-xl text-muted-foreground">Start building your amazing project here!</p>
-      </div>
-    </div>
-  );
+  const {
+    state,
+    addPlayer,
+    removePlayer,
+    startGame,
+    startPlaying,
+    passToNext,
+    triggerBoom,
+    nextRound,
+    resetGame,
+  } = useGameState();
+
+  switch (state.phase) {
+    case "setup":
+      return (
+        <SetupScreen
+          players={state.players}
+          onAddPlayer={addPlayer}
+          onRemovePlayer={removePlayer}
+          onStartGame={startGame}
+        />
+      );
+    case "roundStart":
+      return (
+        <RoundStartScreen
+          topic={state.currentTopic}
+          currentPlayer={state.alivePlayers[state.currentPlayerIndex]}
+          round={state.round}
+          playersLeft={state.alivePlayers.length}
+          onStart={startPlaying}
+        />
+      );
+    case "playing":
+      return (
+        <PlayingScreen
+          currentPlayer={state.alivePlayers[state.currentPlayerIndex]}
+          topic={state.currentTopic}
+          timerDuration={state.timerDuration}
+          onPass={passToNext}
+          onBoom={triggerBoom}
+        />
+      );
+    case "boom":
+      return (
+        <BoomScreen
+          eliminatedPlayer={state.eliminatedPlayer}
+          onContinue={nextRound}
+        />
+      );
+    case "winner":
+      return (
+        <WinnerScreen
+          winner={state.winner}
+          onPlayAgain={resetGame}
+        />
+      );
+    default:
+      return null;
+  }
 };
 
 export default Index;
