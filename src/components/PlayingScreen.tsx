@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Bomb } from "lucide-react";
+import { playTick } from "@/lib/sounds";
 
 interface PlayingScreenProps {
   currentPlayer: string;
@@ -28,15 +29,24 @@ export default function PlayingScreen({ currentPlayer, topic, timerDuration, onP
     };
   }, [timerDuration, onBoom]);
 
-  // Subtle tension: bomb pulses faster as time progresses (but doesn't reveal exact time)
+  // Tick-tock sound and visual tension
   useEffect(() => {
+    let lastTickTime = 0;
+
     const interval = setInterval(() => {
       const elapsed = Date.now() - startTimeRef.current;
       const progress = Math.min(elapsed / timerDuration, 1);
 
-      // Pulse speed increases with progress
       if (progress > 0.7) {
         setTicking(true);
+      }
+
+      // Tick sound: interval decreases as progress increases
+      const tickInterval = progress > 0.7 ? 200 : progress > 0.4 ? 500 : 1000;
+      const now = Date.now();
+      if (progress > 0.2 && now - lastTickTime > tickInterval) {
+        playTick(progress);
+        lastTickTime = now;
       }
 
       const pulse = 1 + Math.sin(Date.now() / (300 - progress * 200)) * 0.05 * (1 + progress * 2);

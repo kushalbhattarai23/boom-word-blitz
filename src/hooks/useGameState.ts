@@ -15,8 +15,17 @@ export interface GameState {
   round: number;
 }
 
+const getSavedPlayers = (): string[] => {
+  try {
+    const saved = sessionStorage.getItem("bombword_players");
+    return saved ? JSON.parse(saved) : [];
+  } catch {
+    return [];
+  }
+};
+
 const initialState: GameState = {
-  players: [],
+  players: getSavedPlayers(),
   alivePlayers: [],
   currentPlayerIndex: 0,
   currentTopic: TOPICS[0],
@@ -31,17 +40,19 @@ export function useGameState() {
   const [state, setState] = useState<GameState>(initialState);
 
   const addPlayer = useCallback((name: string) => {
-    setState((s) => ({
-      ...s,
-      players: [...s.players, name],
-    }));
+    setState((s) => {
+      const newPlayers = [...s.players, name];
+      sessionStorage.setItem("bombword_players", JSON.stringify(newPlayers));
+      return { ...s, players: newPlayers };
+    });
   }, []);
 
   const removePlayer = useCallback((index: number) => {
-    setState((s) => ({
-      ...s,
-      players: s.players.filter((_, i) => i !== index),
-    }));
+    setState((s) => {
+      const newPlayers = s.players.filter((_, i) => i !== index);
+      sessionStorage.setItem("bombword_players", JSON.stringify(newPlayers));
+      return { ...s, players: newPlayers };
+    });
   }, []);
 
   const startGame = useCallback(() => {
