@@ -2,18 +2,18 @@ import { useEffect, useState } from "react";
 import { playBoom } from "@/lib/sounds";
 
 interface BoomScreenProps {
+  players: string[];
   eliminatedPlayer: string;
+  onSelectEliminatedPlayer: (player: string) => void;
   onContinue: () => void;
 }
 
-export default function BoomScreen({ eliminatedPlayer, onContinue }: BoomScreenProps) {
+export default function BoomScreen({ players, eliminatedPlayer, onSelectEliminatedPlayer, onContinue }: BoomScreenProps) {
   const [phase, setPhase] = useState<"boom" | "result">("boom");
 
   useEffect(() => {
-    // Play boom sound
     playBoom();
 
-    // Vibrate if available
     if (navigator.vibrate) {
       navigator.vibrate([200, 100, 200, 100, 300]);
     }
@@ -32,11 +32,28 @@ export default function BoomScreen({ eliminatedPlayer, onContinue }: BoomScreenP
           </h1>
         </div>
       ) : (
-        <div className="text-center animate-boom">
+        <div className="text-center animate-boom w-full max-w-md">
           <div className="text-6xl mb-4">💀</div>
-          <p className="text-muted-foreground font-body font-bold text-lg uppercase tracking-widest mb-2">Eliminated</p>
-          <h2 className="text-display text-5xl text-secondary mb-8">{eliminatedPlayer}</h2>
-          <button onClick={onContinue} className="btn-fire text-xl">
+          <p className="text-muted-foreground font-body font-bold text-sm uppercase tracking-widest mb-2">Who got eliminated?</p>
+
+          <div className="grid gap-3 mb-8">
+            {players.map((player) => {
+              const isSelected = eliminatedPlayer === player;
+              return (
+                <button
+                  key={player}
+                  onClick={() => onSelectEliminatedPlayer(player)}
+                  className={`py-3 px-4 rounded-lg font-display text-xl transition ${
+                    isSelected ? "bg-secondary text-secondary-foreground" : "bg-card hover:bg-muted"
+                  }`}
+                >
+                  {player}
+                </button>
+              );
+            })}
+          </div>
+
+          <button onClick={onContinue} className="btn-fire text-xl disabled:opacity-50" disabled={!eliminatedPlayer}>
             Next Round ▶
           </button>
         </div>

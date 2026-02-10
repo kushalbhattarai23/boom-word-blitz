@@ -14,6 +14,7 @@ const Index = () => {
     startPlaying,
     passToNext,
     triggerBoom,
+    setEliminatedPlayer,
     nextRound,
     resetGame,
   } = useGameState();
@@ -51,7 +52,9 @@ const Index = () => {
     case "boom":
       return (
         <BoomScreen
+          players={state.alivePlayers}
           eliminatedPlayer={state.eliminatedPlayer}
+          onSelectEliminatedPlayer={setEliminatedPlayer}
           onContinue={nextRound}
         />
       );
