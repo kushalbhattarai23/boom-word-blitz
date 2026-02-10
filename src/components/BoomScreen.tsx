@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { playBoom } from "@/lib/sounds";
 
 interface BoomScreenProps {
   eliminatedPlayer: string;
@@ -9,6 +10,9 @@ export default function BoomScreen({ eliminatedPlayer, onContinue }: BoomScreenP
   const [phase, setPhase] = useState<"boom" | "result">("boom");
 
   useEffect(() => {
+    // Play boom sound
+    playBoom();
+
     // Vibrate if available
     if (navigator.vibrate) {
       navigator.vibrate([200, 100, 200, 100, 300]);
