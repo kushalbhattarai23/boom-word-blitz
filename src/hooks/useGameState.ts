@@ -9,6 +9,7 @@ export interface GameState {
   currentPlayerIndex: number;
   currentTopic: { name: string; emoji: string };
   eliminatedPlayer: string;
+  boomPlayerIndex: number;
   winner: string;
   phase: GamePhase;
   timerDuration: number;
@@ -30,6 +31,7 @@ const initialState: GameState = {
   currentPlayerIndex: 0,
   currentTopic: TOPICS[0],
   eliminatedPlayer: "",
+  boomPlayerIndex: 0,
   winner: "",
   phase: "setup",
   timerDuration: 0,
@@ -86,22 +88,35 @@ export function useGameState() {
     setState((s) => ({
       ...s,
       phase: "boom",
-      eliminatedPlayer: s.alivePlayers[s.currentPlayerIndex],
+      boomPlayerIndex: s.currentPlayerIndex,
+      eliminatedPlayer: "",
     }));
+  }, []);
+
+  const setEliminatedPlayer = useCallback((player: string) => {
+    setState((s) => ({ ...s, eliminatedPlayer: player }));
   }, []);
 
   const nextRound = useCallback(() => {
     setState((s) => {
+      if (!s.eliminatedPlayer) {
+        return s;
+      }
+
+      const eliminatedIndex = s.alivePlayers.indexOf(s.eliminatedPlayer);
       const remaining = s.alivePlayers.filter((p) => p !== s.eliminatedPlayer);
+
       if (remaining.length === 1) {
         return { ...s, phase: "winner", winner: remaining[0], alivePlayers: remaining };
       }
+
       const topic = pickRandom(TOPICS.filter((t) => t.name !== s.currentTopic.name));
-      const shuffled = shuffleArray(remaining);
+      const nextPlayerIndex = eliminatedIndex === -1 ? s.boomPlayerIndex % remaining.length : eliminatedIndex % remaining.length;
+
       return {
         ...s,
-        alivePlayers: shuffled,
-        currentPlayerIndex: 0,
+        alivePlayers: remaining,
+        currentPlayerIndex: nextPlayerIndex,
         currentTopic: topic,
         phase: "roundStart",
         timerDuration: getRandomDuration(),
@@ -123,6 +138,7 @@ export function useGameState() {
     startPlaying,
     passToNext,
     triggerBoom,
+    setEliminatedPlayer,
     nextRound,
     resetGame,
   };
