@@ -159,7 +159,10 @@ export function pickRandom<T>(arr: T[]): T {
 }
 
 export function getRandomDuration(): number {
-  return Math.floor(Math.random() * 16 + 5) * 1000; // 5-20 seconds
+  // Random duration between 15-45 seconds, with more variance
+  const base = Math.floor(Math.random() * 31 + 15); // 15-45 seconds
+  const jitter = Math.random() * 6 - 3; // ±3 seconds extra randomness
+  return Math.round((base + jitter) * 1000);
 }
 
 export function shuffleArray<T>(arr: T[]): T[] {
