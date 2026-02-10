@@ -1,5 +1,5 @@
 import { useState, useCallback } from "react";
-import { TOPICS, pickRandom, getRandomDuration, shuffleArray } from "@/lib/gameData";
+import { TOPIC_CATEGORIES, type Topic, getTopicsByCategories, pickRandom, getRandomDuration, shuffleArray } from "@/lib/gameData";
 
 export type GamePhase = "setup" | "roundStart" | "playing" | "boom" | "winner";
 
@@ -7,13 +7,14 @@ export interface GameState {
   players: string[];
   alivePlayers: string[];
   currentPlayerIndex: number;
-  currentTopic: { name: string; emoji: string };
+  currentTopic: Topic;
   eliminatedPlayer: string;
   boomPlayerIndex: number;
   winner: string;
   phase: GamePhase;
   timerDuration: number;
   round: number;
+  selectedCategories: string[];
 }
 
 const getSavedPlayers = (): string[] => {
@@ -25,21 +26,41 @@ const getSavedPlayers = (): string[] => {
   }
 };
 
-const initialState: GameState = {
-  players: getSavedPlayers(),
-  alivePlayers: [],
-  currentPlayerIndex: 0,
-  currentTopic: TOPICS[0],
-  eliminatedPlayer: "",
-  boomPlayerIndex: 0,
-  winner: "",
-  phase: "setup",
-  timerDuration: 0,
-  round: 0,
+const getSavedCategories = (): string[] => {
+  try {
+    const saved = sessionStorage.getItem("bombword_categories");
+    const categories = saved ? JSON.parse(saved) : TOPIC_CATEGORIES;
+    if (!Array.isArray(categories)) {
+      return TOPIC_CATEGORIES;
+    }
+
+    const validCategories = categories.filter((category) => TOPIC_CATEGORIES.includes(category));
+    return validCategories.length ? validCategories : TOPIC_CATEGORIES;
+  } catch {
+    return TOPIC_CATEGORIES;
+  }
+};
+
+const createInitialState = (): GameState => {
+  const defaultTopics = getTopicsByCategories(TOPIC_CATEGORIES);
+
+  return {
+    players: getSavedPlayers(),
+    alivePlayers: [],
+    currentPlayerIndex: 0,
+    currentTopic: defaultTopics[0],
+    eliminatedPlayer: "",
+    boomPlayerIndex: 0,
+    winner: "",
+    phase: "setup",
+    timerDuration: 0,
+    round: 0,
+    selectedCategories: getSavedCategories(),
+  };
 };
 
 export function useGameState() {
-  const [state, setState] = useState<GameState>(initialState);
+  const [state, setState] = useState<GameState>(createInitialState);
 
   const addPlayer = useCallback((name: string) => {
     setState((s) => {
@@ -59,8 +80,13 @@ export function useGameState() {
 
   const startGame = useCallback(() => {
     setState((s) => {
+      const availableTopics = getTopicsByCategories(s.selectedCategories);
+      if (!availableTopics.length) {
+        return s;
+      }
+
       const shuffled = shuffleArray(s.players);
-      const topic = pickRandom(TOPICS);
+      const topic = pickRandom(availableTopics);
       return {
         ...s,
         alivePlayers: shuffled,
@@ -110,7 +136,10 @@ export function useGameState() {
         return { ...s, phase: "winner", winner: remaining[0], alivePlayers: remaining };
       }
 
-      const topic = pickRandom(TOPICS.filter((t) => t.name !== s.currentTopic.name));
+      const availableTopics = getTopicsByCategories(s.selectedCategories);
+      const eligibleTopics = availableTopics.filter((t) => t.name !== s.currentTopic.name);
+      const topicPool = eligibleTopics.length ? eligibleTopics : availableTopics;
+      const topic = pickRandom(topicPool);
       const nextPlayerIndex = eliminatedIndex === -1 ? s.boomPlayerIndex % remaining.length : eliminatedIndex % remaining.length;
 
       return {
@@ -127,7 +156,19 @@ export function useGameState() {
   }, []);
 
   const resetGame = useCallback(() => {
-    setState(initialState);
+    setState(createInitialState());
+  }, []);
+
+  const toggleCategory = useCallback((category: string) => {
+    setState((s) => {
+      const exists = s.selectedCategories.includes(category);
+      const selectedCategories = exists
+        ? s.selectedCategories.filter((item) => item !== category)
+        : [...s.selectedCategories, category];
+
+      sessionStorage.setItem("bombword_categories", JSON.stringify(selectedCategories));
+      return { ...s, selectedCategories };
+    });
   }, []);
 
   return {
@@ -141,5 +182,6 @@ export function useGameState() {
     setEliminatedPlayer,
     nextRound,
     resetGame,
+    toggleCategory,
   };
 }
