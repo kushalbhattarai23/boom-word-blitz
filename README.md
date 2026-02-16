@@ -1,73 +1,70 @@
-# Welcome to your Lovable project
+# Boom Word Blitz
 
-## Project info
+Boom Word Blitz is a fast-paced party word game built with React + TypeScript. Players take turns answering prompts while a hidden timer counts down. When the bomb goes off, one player is eliminated and the game continues until a winner remains.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+## Features
 
-## How can I edit this code?
+- Add and remove players before starting a match
+- Choose one or more topic categories for each game
+- Randomized player order each game
+- Randomized timer duration each round
+- Round flow with setup, round start, playing, boom, and winner screens
+- Session storage support for saved players and selected categories
 
-There are several ways of editing your application.
+## Tech Stack
 
-**Use Lovable**
+- React 18
+- TypeScript
+- Vite
+- Tailwind CSS
+- shadcn/ui components
+- TanStack Query
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+## Getting Started
 
-Changes made via Lovable will be committed automatically to this repo.
+### Prerequisites
 
-**Use your preferred IDE**
+- Node.js 18+
+- npm
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+### Install dependencies
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+```bash
+npm install
+```
 
-Follow these steps:
+### Run development server
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+```bash
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+The app will be available at the local URL shown in the terminal (usually `http://localhost:5173`).
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+## Available Scripts
 
-**Use GitHub Codespaces**
+- `npm run dev` – Start local development server
+- `npm run build` – Create production build
+- `npm run preview` – Preview production build locally
+- `npm run lint` – Run ESLint checks
+- `npm run test` – Run Vitest tests once
+- `npm run test:watch` – Run Vitest in watch mode
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+## Project Structure
 
-## What technologies are used for this project?
+```text
+src/
+  components/      # game screens and UI components
+  hooks/           # game state hook
+  lib/             # topic data and helpers
+  pages/           # routed pages
+```
 
-This project is built with:
+## Gameplay Overview
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+1. Add at least two players.
+2. Select topic categories.
+3. Start the game to randomize order and choose a topic.
+4. Pass turns until the timer expires.
+5. Select the eliminated player after the boom.
+6. Continue rounds until one winner remains.
